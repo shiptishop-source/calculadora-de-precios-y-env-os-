@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora Mamá SAN — Importación y Cuotas</title>
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --accent: #0f766e;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-ink: #92400e;
+      --ok-bg: #ecfdf5;
+      --ok-ink: #065f46;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    header {
+      background: #0f172a;
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(15,23,42,0.18);
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.1rem;
+      letter-spacing: -0.01em;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.75rem;
+      color: #cbd5e1;
+    }
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .rate-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #1e293b;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+    }
+    .rate-box input {
+      width: 78px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      font-weight: 700;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-mode { background: #38bdf8; color: #0f172a; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #e2e8f0; color: var(--ink); }
+    .btn-success { background: var(--accent); color: #fff; }
+    .btn-danger { background: #fee2e2; color: #991b1b; padding: 5px 9px; font-size: 0.75rem; }
+    .btn-pill {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      padding: 5px 9px;
+      font-size: 0.75rem;
+    }
+    .btn-pill.active {
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 18px auto 48px;
+      padding: 0 14px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 16px;
+    }
+    @media (max-width: 880px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(15,23,42,0.05);
+      margin-bottom: 14px;
+    }
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .item-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      background: #f8fafc;
+      margin-bottom: 12px;
+    }
+    .item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 560px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+    label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 3px;
+    }
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      background: #fff;
+      color: var(--ink);
+    }
+    input[type="file"] {
+      width: 100%;
+      font-size: 0.76rem;
+      padding: 5px 0;
+    }
+    .img-preview-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .img-preview {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+    }
+    .tiers {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 560px) {
+      .tiers { grid-template-columns: repeat(2, 1fr); }
+    }
+    .tier-btn {
+      text-align: left;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--ink);
+      padding: 9px;
+      border-radius: 10px;
+    }
+    .tier-btn.active {
+      border-color: var(--primary);
+      background: #e0f2fe;
+      color: #0c4a6e;
+    }
+    .tier-name { font-weight: 700; font-size: 0.84rem; display: block; }
+    .tier-meta { font-size: 0.72rem; color: var(--muted); }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px dashed #e2e8f0;
+      font-size: 0.86rem;
+    }
+    .summary-row:last-child { border-bottom: none; }
+    .total-box {
+      background: #0f172a;
+      color: #fff;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 10px 0;
+    }
+    .total-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+    .total-bs {
+      font-size: 0.82rem;
+      color: #7dd3fc;
+      margin-top: 2px;
+    }
+    .alert-warn {
+      background: var(--warn-bg);
+      border-left: 4px solid var(--warn-border);
+      color: var(--warn-ink);
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      margin: 8px 0;
+    }
+    .alert-ok {
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      margin: 8px 0;
+      font-weight: 600;
+    }
+    .vendor-only.hidden-vendor { display: none; }
+    .installment-list {
+      margin: 8px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .installment-list li {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: #f8fafc;
+      margin-bottom: 6px;
+      font-size: 0.82rem;
+    }
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    textarea.wa-box {
+      width: 100%;
+      min-height: 150px;
+      margin-top: 10px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      padding: 10px;
+      font-size: 0.78rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #f8fafc;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>Calculadora Mamá SAN</h1>
+        <p>Importación consolidada, ganancia y cuotas quincenales</p>
+      </div>
+      <div class="controls-bar">
+        <div class="rate-box">
+          <span>Tasa (Bs/$):</span>
+          <input type="number" id="tasaCambio" value="48.50" step="0.10" min="1" oninput="recalcular()" />
+        </div>
+        <button class="btn-mode" id="btnModo" onclick="toggleModo()">Modo: Vendedor</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Columna Izquierda: Carrito y Costos -->
+    <div>
+      <div class="card">
+        <div class="card-title">
+          <span>Carrito Consolidado</span>
+          <button class="btn-primary" onclick="agregarItem()">+ Agregar artículo</button>
+        </div>
+        <div id="listaItems"></div>
+      </div>
+
+      <div class="card vendor-only" id="panelVendedor">
+        <div class="card-title">
+          <span>Cargos Fijos y Rentabilidad (Uso Interno)</span>
+        </div>
+        <div class="grid-3">
+          <div>
+            <label>Reempaque ($)</label>
+            <input type="number" id="cargoReempaque" value="3.00" step="0.50" min="0" oninput="recalcular()" />
+          </div>
+          <div>
+            <label>Seguro ($)</label>
+            <input type="number" id="cargoSeguro" value="3.50" step="0.50" min="0" oninput="recalcular()" />
+          </div>
+          <div>
+            <label>Servicios ($)</label>
+            <input type="number" id="cargoServicios" value="1.50" step="0.50" min="0" oninput="recalcular()" />
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 10px;">
+          <div>
+            <label>Aplicar cargos fijos</label>
+            <select id="modoCargosFijos" onchange="recalcular()">
+              <option value="caja">Una vez por caja consolidada</option>
+              <option value="item">Por cada artículo</option>
+            </select>
+          </div>
+          <div>
+            <label>Porcentaje de ganancia (%)</label>
+            <input type="number" id="gananciaPct" value="25" step="1" min="0" oninput="recalcular()" />
+          </div>
+        </div>
+
+        <div class="actions-row" style="margin-top: 8px;">
+          <span style="font-size: 0.74rem; color: var(--muted); align-self: center;">Atajos:</span>
+          <button class="btn-pill" onclick="setGanancia(15)">15% Contado</button>
+          <button class="btn-pill active" onclick="setGanancia(25)">25% Cuotas</button>
+          <button class="btn-pill" onclick="setGanancia(30)">30% Alto Riesgo</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Columna Derecha: Niveles, Cuotas y Resumen -->
+    <div>
+      <div class="card">
+        <div class="card-title"><span>Nivel Mamá SAN</span></div>
+        <div class="tiers" id="tierButtons"></div>
+
+        <label>Cantidad de cuotas quincenales (cada 14 días)</label>
+        <div class="actions-row" id="cuotasButtons" style="margin-top: 4px; margin-bottom: 10px;">
+          <button class="btn-pill" data-cuotas="1" onclick="setCuotas(1)">1 cuota</button>
+          <button class="btn-pill active" data-cuotas="2" onclick="setCuotas(2)">2 cuotas</button>
+          <button class="btn-pill" data-cuotas="3" onclick="setCuotas(3)">3 cuotas</button>
+        </div>
+
+        <div id="alertaLimite"></div>
+
+        <div class="total-box">
+          <div class="total-main">
+            <span>Total Cliente</span>
+            <span id="totalClienteUsd">$0.00</span>
+          </div>
+          <div class="total-bs" id="totalClienteBs">Bs. 0,00</div>
+        </div>
+
+        <div class="summary-row">
+          <span>Inicial a pagar hoy (<span id="lblPctInicial">50%</span>)</span>
+          <strong id="montoInicialUsd">$0.00</strong>
+        </div>
+        <div class="summary-row" style="font-size: 0.78rem; color: var(--muted);">
+          <span>Inicial en Bolívares</span>
+          <span id="montoInicialBs">Bs. 0,00</span>
+        </div>
+
+        <div class="vendor-only" id="desgloseInterno" style="margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line);">
+          <div class="summary-row">
+            <span>Costo base puesto en Vzla</span>
+            <strong id="costoBaseUsd">$0.00</strong>
+          </div>
+          <div class="summary-row">
+            <span>Ganancia neta estimada</span>
+            <strong style="color: var(--accent);" id="gananciaNetaUsd">$0.00</strong>
+          </div>
+          <div id="coberturaCapital"></div>
+        </div>
+
+        <div style="margin-top: 12px;">
+          <strong style="font-size: 0.85rem;">Cronograma quincenal</strong>
+          <ul class="installment-list" id="listaCuotas"></ul>
+        </div>
+
+        <div class="actions-row">
+          <button class="btn-success" onclick="copiarWhatsApp()">Copiar cotización WhatsApp</button>
+          <button class="btn-secondary" onclick="resetearTodo()">Reiniciar</button>
+        </div>
+
+        <textarea class="wa-box" id="textoWhatsApp" readonly></textarea>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const NIVELES = [
+      { id: "bronce", nombre: "Bronce", inicial: 0.60, limite: 150 },
+      { id: "plata",  nombre: "Plata",  inicial: 0.50, limite: 300 },
+      { id: "oro",    nombre: "Oro",    inicial: 0.40, limite: 500 },
+      { id: "platino",nombre: "Platino",inicial: 0.30, limite: 1000 }
+    ];
+
+    let estado = {
+      modoVendedor: true,
+      nivelId: "plata",
+      cuotas: 2,
+      items: [
+        {
+          id: 1,
+          nombre: "Artículo 1",
+          tienda: "Amazon",
+          talla: "",
+          precio: 45,
+          cantidad: 1,
+          taxPct: 7,
+          pesoLb: 1.5,
+          tarifaLb: 4.50,
+          imagenData: ""
+        }
+      ]
+    };
+
+    function fmtUsd(v) {
+      return "$" + (Number(v) || 0).toFixed(2);
+    }
+
+    function fmtBs(usd) {
+      const tasa = parseFloat(document.getElementById("tasaCambio").value) || 0;
+      const val = (Number(usd) || 0) * tasa;
+      return "Bs. " + val.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function toggleModo() {
+      estado.modoVendedor = !estado.modoVendedor;
+      document.getElementById("btnModo").textContent = "Modo: " + (estado.modoVendedor ? "Vendedor" : "Cliente");
+      document.querySelectorAll(".vendor-only").forEach(el => {
+        el.classList.toggle("hidden-vendor", !estado.modoVendedor);
+      });
+      recalcular();
+    }
+
+    function setGanancia(pct) {
+      document.getElementById("gananciaPct").value = pct;
+      document.querySelectorAll(".btn-pill").forEach(b => {
+        if (b.textContent.includes("%")) b.classList.toggle("active", b.textContent.startsWith(pct + "%"));
+      });
+      recalcular();
+    }
+
+    function setCuotas(n) {
+      estado.cuotas = n;
+      document.querySelectorAll("#cuotasButtons button").forEach(b => {
+        b.classList.toggle("active", parseInt(b.dataset.cuotas, 10) === n);
+      });
+      recalcular();
+    }
+
+    function agregarItem() {
+      const nextId = estado.items.length ? Math.max(...estado.items.map(i => i.id)) + 1 : 1;
+      estado.items.push({
+        id: nextId,
+        nombre: "Artículo " + nextId,
+        tienda: "Shein",
+        talla: "",
+        precio: 25,
+        cantidad: 1,
+        taxPct: 7,
+        pesoLb: 0.8,
+        tarifaLb: 4.50,
+        imagenData: ""
+      });
+      renderItems();
+      recalcular();
+    }
+
+    function eliminarItem(id) {
+      if (estado.items.length <= 1) return;
+      estado.items = estado.items.filter(i => i.id !== id);
+      renderItems();
+      recalcular();
+    }
+
+    function actualizarCampo(id, campo, valor) {
+      const item = estado.items.find(i => i.id === id);
+      if (!item) return;
+      item[campo] = valor;
+      recalcular();
+    }
+
+    function manejarImagen(id, input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const item = estado.items.find(i => i.id === id);
+        if (item) {
+          item.imagenData = e.target.result;
+          renderItems();
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function quitarImagen(id) {
+      const item = estado.items.find(i => i.id === id);
+      if (item) {
+        item.imagenData = "";
+        renderItems();
+      }
+    }
+
+    function renderItems() {
+      const cont = document.getElementById("listaItems");
+      cont.innerHTML = "";
+      estado.items.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "item-card";
+        div.innerHTML = `
+          <div class="item-head">
+            <span>Producto #${idx + 1}</span>
+            ${estado.items.length > 1 ? `<button class="btn-danger" onclick="eliminarItem(${item.id})">Eliminar</button>` : ""}
+          </div>
+          <div class="grid-2">
+            <div>
+              <label>Nombre / Descripción</label>
+              <input type="text" value="${item.nombre}" oninput="actualizarCampo(${item.id}, 'nombre', this.value)" />
+            </div>
+            <div>
+              <label>Talla / Modelo / Color (opcional)</label>
+              <input type="text" placeholder="Ej. M, 42, Negro" value="${item.talla}" oninput="actualizarCampo(${item.id}, 'talla', this.value)" />
+            </div>
+          </div>
+          <div class="grid-3" style="margin-top: 8px;">
+            <div>
+              <label>Precio Unit. ($)</label>
+              <input type="number" step="0.01" min="0" value="${item.precio}" oninput="actualizarCampo(${item.id}, 'precio', parseFloat(this.value) || 0)" />
+            </div>
+            <div>
+              <label>Cantidad</label>
+              <input type="number" step="1" min="1" value="${item.cantidad}" oninput="actualizarCampo(${item.id}, 'cantidad', parseInt(this.value, 10) || 1)" />
+            </div>
+            <div>
+              <label>Tax USA (%)</label>
+              <input type="number" step="0.5" min="0" value="${item.taxPct}" oninput="actualizarCampo(${item.id}, 'taxPct', parseFloat(this.value) || 0)" />
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top: 8px;">
+            <div>
+              <label>Peso (lb)</label>
+              <input type="number" step="0.1" min="0" value="${item.pesoLb}" oninput="actualizarCampo(${item.id}, 'pesoLb', parseFloat(this.value) || 0)" />
+            </div>
+            <div>
+              <label>Vía de Envío</label>
+              <select onchange="actualizarCampo(${item.id}, 'tarifaLb', parseFloat(this.value))">
+                <option value="4.50" ${item.tarifaLb === 4.50 ? "selected" : ""}>Aéreo ($4.50/lb)</option>
+                <option value="2.20" ${item.tarifaLb === 2.20 ? "selected" : ""}>Marítimo ($2.20/lb)</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top: 8px;">
+            <label>Imagen del producto (opcional)</label>
+            <input type="file" accept="image/*" onchange="manejarImagen(${item.id}, this)" />
+            ${item.imagenData ? `
+              <div class="img-preview-wrap">
+                <img src="${item.imagenData}" class="img-preview" alt="Vista previa" />
+                <button class="btn-danger" onclick="quitarImagen(${item.id})">Quitar foto</button>
+              </div>
+            ` : ""}
+          </div>
+        `;
+        cont.appendChild(div);
+      });
+    }
+
+    function renderNiveles() {
+      const box = document.getElementById("tierButtons");
+      box.innerHTML = "";
+      NIVELES.forEach(n => {
+        const btn = document.createElement("button");
+        btn.className = "tier-btn" + (estado.nivelId === n.id ? " active" : "");
+        btn.innerHTML = `
+          <span class="tier-name">${n.nombre}</span>
+          <span class="tier-meta">Inicial ${Math.round(n.inicial * 100)}% · Top $${n.limite}</span>
+        `;
+        btn.onclick = () => {
+          estado.nivelId = n.id;
+          renderNiveles();
+          recalcular();
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    function fechaQuincena(index) {
+      const d = new Date();
+      d.setDate(d.getDate() + index * 14);
+      return d.toLocaleDateString("es-VE", { day: "2-digit", month: "short", year: "numeric" });
+    }
+
+    function recalcular() {
+      const reempaque = parseFloat(document.getElementById("cargoReempaque").value) || 0;
+      const seguro = parseFloat(document.getElementById("cargoSeguro").value) || 0;
+      const servicios = parseFloat(document.getElementById("cargoServicios").value) || 0;
+      const fijosUnitarios = reempaque + seguro + servicios;
+      const modoFijos = document.getElementById("modoCargosFijos").value;
+      const gananciaPct = parseFloat(document.getElementById("gananciaPct").value) || 0;
+
+      let subtotalProd = 0;
+      let fletePeso = 0;
+      let totalFijos = 0;
+
+      estado.items.forEach(item => {
+        const prod = (item.precio * item.cantidad) * (1 + item.taxPct / 100);
+        const flete = item.pesoLb * item.tarifaLb;
+        subtotalProd += prod;
+        fletePeso += flete;
+        if (modoFijos === "item") totalFijos += fijosUnitarios;
+      });
+
+      if (modoFijos === "caja") totalFijos = fijosUnitarios;
+
+      const costoBase = subtotalProd + fletePeso + totalFijos;
+      const gananciaNeta = costoBase * (gananciaPct / 100);
+      const totalCliente = costoBase + gananciaNeta;
+
+      const nivel = NIVELES.find(n => n.id === estado.nivelId) || NIVELES[1];
+      const inicial = totalCliente * nivel.inicial;
+      const saldoFinanciado = Math.max(0, totalCliente - inicial);
+      const montoCuota = saldoFinanciado / estado.cuotas;
+
+      document.getElementById("totalClienteUsd").textContent = fmtUsd(totalCliente);
+      document.getElementById("totalClienteBs").textContent = fmtBs(totalCliente);
+      document.getElementById("lblPctInicial").textContent = Math.round(nivel.inicial * 100) + "%";
+      document.getElementById("montoInicialUsd").textContent = fmtUsd(inicial);
+      document.getElementById("montoInicialBs").textContent = fmtBs(inicial);
+
+      document.getElementById("costoBaseUsd").textContent = fmtUsd(costoBase);
+      document.getElementById("gananciaNetaUsd").textContent = fmtUsd(gananciaNeta);
+
+      const cobBox = document.getElementById("coberturaCapital");
+      const diffCobertura = inicial - costoBase;
+      if (diffCobertura >= 0) {
+        cobBox.className = "alert-ok";
+        cobBox.textContent = "Inicial cubre 100% tu costo base (sobrante de ganancia en inicial: " + fmtUsd(diffCobertura) + ").";
+      } else {
+        cobBox.className = "alert-warn";
+        cobBox.textContent = "Financias " + fmtUsd(Math.abs(diffCobertura)) + " de tu costo base hasta la primera cuota.";
+      }
+
+      const alertaLim = document.getElementById("alertaLimite");
+      if (saldoFinanciado > nivel.limite) {
+        alertaLim.innerHTML = `<div class="alert-warn">El saldo financiado (${fmtUsd(saldoFinanciado)}) supera el tope del nivel ${nivel.nombre} (${fmtUsd(nivel.limite)}).</div>`;
+      } else {
+        alertaLim.innerHTML = "";
+      }
+
+      const ul = document.getElementById("listaCuotas");
+      ul.innerHTML = "";
+      for (let i = 1; i <= estado.cuotas; i++) {
+        const li = document.createElement("li");
+        li.innerHTML = `<span>Cuota ${i} (${fechaQuincena(i)})</span><strong>${fmtUsd(montoCuota)} <small style="color:var(--muted);font-weight:400;">(${fmtBs(montoCuota)})</small></strong>`;
+        ul.appendChild(li);
+      }
+
+      const detalleItems = estado.items.map((it, i) => {
+        const tallaTxt = it.talla ? ` [Talla: ${it.talla}]` : "";
+        return `• ${it.nombre}${tallaTxt} x${it.cantidad} (${fmtUsd(it.precio)} c/u)`;
+      }).join("
+");
+
+      const resumenTexto = [
+        `*COTIZACIÓN MAMÁ SAN (${nivel.nombre.toUpperCase()})*`,
+        detalleItems,
+        `-------------------`,
+        `*Total:* ${fmtUsd(totalCliente)} (${fmtBs(totalCliente)})`,
+        `*Inicial (${Math.round(nivel.inicial * 100)}%):* ${fmtUsd(inicial)} (${fmtBs(inicial)})`,
+        `*Plan:* ${estado.cuotas} cuota(s) quincenal(es) de ${fmtUsd(montoCuota)} (${fmtBs(montoCuota)})`
+      ].join("
+");
+
+      document.getElementById("textoWhatsApp").value = resumenTexto;
+    }
+
+    function copiarWhatsApp() {
+      const ta = document.getElementById("textoWhatsApp");
+      ta.select();
+      document.execCommand("copy");
+      alert("Cotización copiada para WhatsApp.");
+    }
+
+    function resetearTodo() {
+      estado.items = [{
+        id: 1,
+        nombre: "Artículo 1",
+        tienda: "Amazon",
+        talla: "",
+        precio: 45,
+        cantidad: 1,
+        taxPct: 7,
+        pesoLb: 1.5,
+        tarifaLb: 4.50,
+        imagenData: ""
+      }];
+      renderItems();
+      recalcular();
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    renderNiveles();
+    renderItems();
+    recalcular();
+  </script>
+</body>
+</html>
